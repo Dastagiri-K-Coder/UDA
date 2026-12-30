@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uda.local/schemas/edit-ops.schema.json",
+  "title": "UDA Structured Edit Plan",
+  "type": "object",
+  "required": ["task_id", "target", "ops"],
+  "additionalProperties": false,
+  "properties": {
+    "task_id": { "type": "string", "minLength": 1, "pattern": "^[a-zA-Z0-9_-]+$" },
+    "target": {
+      "type": "object",
+      "required": ["relative_path", "base_hash"],
+      "additionalProperties": false,
+      "properties": {
+        "file_id": { "type": "string" },
+        "relative_path": { "type": "string", "minLength": 1 },
+        "base_hash": { "type": "string", "minLength": 8 }
+      }
+    },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/insert_section_after" },
+          { "$ref": "#/$defs/append_section" },
+          { "$ref": "#/$defs/replace_text" },
+          { "$ref": "#/$defs/replace_paragraph" },
+          { "$ref": "#/$defs/add_table" },
+          { "$ref": "#/$defs/apply_style" },
+          { "$ref": "#/$defs/delete_block" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "heading_anchor": {
+      "type": "object",
+      "required": ["heading"],
+      "additionalProperties": false,
+      "properties": {
+        "heading": { "type": "string", "minLength": 1 },
+        "occurrence": { "type": "integer", "minimum": 1, "default": 1 }
+      }
+    },
+    "para_anchor": {
+      "type": "object",
+      "required": ["para_id", "text_hash"],
+      "additionalProperties": false,
+      "properties": {
+        "para_id": { "type": "string", "minLength": 1 },
+        "text_hash": { "type": "string", "minLength": 6 }
+      }
+    },
+    "content_block": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "type": "string", "enum": ["paragraph", "bullets"] },
+        "text": { "type": "string" },
+        "items": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "insert_section_after": {
+      "type": "object",
+      "required": ["op", "anchor", "heading", "level", "blocks"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "insert_section_after" },
+        "anchor": { "$ref": "#/$defs/heading_anchor" },
+        "heading": { "type": "string", "minLength": 1 },
+        "level": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "blocks": { "type": "array", "items": { "$ref": "#/$defs/content_block" } },
+        "style": { "type": "string", "default": "inherit" }
+      }
+    },
+    "append_section": {
+      "type": "object",
+      "required": ["op", "heading", "level", "blocks"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "append_section" },
+        "heading": { "type": "string", "minLength": 1 },
+        "level": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "blocks": { "type": "array", "items": { "$ref": "#/$defs/content_block" } },
+        "style": { "type": "string", "default": "inherit" }
+      }
+    },
+    "replace_text": {
+      "type": "object",
+      "required": ["op", "anchor", "find", "replace"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "replace_text" },
+        "anchor": { "$ref": "#/$defs/para_anchor" },
+        "find": { "type": "string", "minLength": 1 },
+        "replace": { "type": "string" }
+      }
+    },
+    "replace_paragraph": {
+      "type": "object",
+      "required": ["op", "anchor", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "replace_paragraph" },
+        "anchor": { "$ref": "#/$defs/para_anchor" },
+        "text": { "type": "string" }
+      }
+    },
+    "add_table": {
+      "type": "object",
+      "required": ["op", "headers", "rows"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "add_table" },
+        "anchor": { "$ref": "#/$defs/heading_anchor" },
+        "headers": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "rows": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "apply_style": {
+      "type": "object",
+      "required": ["op", "anchor", "style"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "apply_style" },
+        "anchor": { "$ref": "#/$defs/para_anchor" },
+        "style": { "type": "string", "minLength": 1 }
+      }
+    },
+    "delete_block": {
+      "type": "object",
+      "required": ["op", "anchor"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "delete_block" },
+        "anchor": { "$ref": "#/$defs/para_anchor" }
+      }
+    }
+  }
+}

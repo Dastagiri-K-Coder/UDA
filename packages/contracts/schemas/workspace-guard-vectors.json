@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "description": "Shared workspace boundary test vectors enforced identically by Rust and Python",
+  "cases": [
+    { "name": "relative_normal_file", "path": "reports/q4.docx", "expected": "allow" },
+    { "name": "nested_nonexistent_file", "path": "docs/2026/new_plan.docx", "expected": "allow" },
+    { "name": "dot_slash_normalized", "path": "./notes/../notes/summary.md", "expected": "allow" },
+    { "name": "empty_path", "path": "", "expected": "reject" },
+    { "name": "parent_traversal_etc_passwd", "path": "../etc/passwd", "expected": "reject" },
+    { "name": "deep_parent_traversal", "path": "a/b/../../../../etc/shadow", "expected": "reject" },
+    { "name": "absolute_outside_root", "path": "/etc/passwd", "expected": "reject" },
+    { "name": "internal_uda_db", "path": ".uda/uda.db", "expected": "reject" },
+    { "name": "internal_uda_snapshots", "path": ".uda/snapshots/snap_1.bin", "expected": "reject" }
+  ]
+}

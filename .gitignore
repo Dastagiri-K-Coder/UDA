@@ -1,0 +1,42 @@
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Runtime UDA data (never commit user documents, keys, DBs, or snapshots)
+.uda/
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+.env
+.env.*
+
+# Rust / Tauri
+target/
+apps/desktop/src-tauri/gen/
+
+# Node / Frontend
+node_modules/
+apps/desktop/dist/
+apps/desktop/.vite/
+
+# Generated corpus binary fixtures (recreated by scripts/testing/seed_corpus.py)
+tests/corpus/generated/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
